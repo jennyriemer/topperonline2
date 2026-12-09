@@ -94,10 +94,10 @@ export function lookupFitment(vehicle: string) {
 // SMS dispatch (stub — swap for Twilio later; callers don't change)
 // ---------------------------------------------------------------------------
 
-function dispatchSms(lead: LeadRow, body: string): void {
+async function dispatchSms(lead: LeadRow, body: string): Promise<void> {
   // TODO(Phase 2b-final): Twilio integration. For now the message is
   // persisted in lead_messages and the "send" is recorded in the audit log.
-  logAgentAction({
+  await logAgentAction({
     agent: "sarah",
     action: "send_sms",
     subjectId: lead.id,
@@ -239,13 +239,13 @@ function firstNameOfStaff(): string {
 
 const STAGE_ORDER = ["new_lead", "contacted", "conversation", "sale_pending", "in_order"];
 
-function maybeAdvanceStage(lead: LeadRow, nextStage?: string) {
+async function maybeAdvanceStage(lead: LeadRow, nextStage?: string) {
   if (!nextStage) return;
   const cur = STAGE_ORDER.indexOf(lead.stage);
   const next = STAGE_ORDER.indexOf(nextStage);
   if (next > cur) {
-    updateLeadStage(lead.id, nextStage);
-    logAgentAction({
+    await updateLeadStage(lead.id, nextStage);
+    await logAgentAction({
       agent: "sarah",
       action: "move_stage",
       subjectId: lead.id,
@@ -259,15 +259,15 @@ function maybeAdvanceStage(lead: LeadRow, nextStage?: string) {
  * Fire Sarah's initial outreach for a brand-new lead.
  * Called right after lead creation (speed-to-lead!).
  */
-export function sarahInitialOutreach(leadId: string, brain: SarahBrain = rulesBrain) {
-  const lead = getLead(leadId);
+export async function sarahInitialOutreach(leadId: string, brain: SarahBrain = rulesBrain) {
+  const lead = await getLead(leadId);
   if (!lead) throw new Error(`Lead not found: ${leadId}`);
   if (!lead.ai_handled) return null; // human-owned lead; stay out of the way
 
   const { reply, nextStage } = brain({ lead, history: [], inbound: undefined });
-  addLeadMessage(lead.id, "ai", reply);
-  dispatchSms(lead, reply);
-  maybeAdvanceStage(lead, nextStage);
+  await addLeadMessage(lead.id, "ai", reply);
+  await dispatchSms(lead, reply);
+  await maybeAdvanceStage(lead, nextStage);
   return reply;
 }
 
@@ -275,19 +275,19 @@ export function sarahInitialOutreach(leadId: string, brain: SarahBrain = rulesBr
  * Handle an inbound customer message (SMS webhook / simulator):
  * store it, generate Sarah's reply, advance the stage.
  */
-export function sarahHandleInbound(leadId: string, inboundBody: string, brain: SarahBrain = rulesBrain) {
-  const lead = getLead(leadId);
+export async function sarahHandleInbound(leadId: string, inboundBody: string, brain: SarahBrain = rulesBrain) {
+  const lead = await getLead(leadId);
   if (!lead) throw new Error(`Lead not found: ${leadId}`);
 
-  addLeadMessage(lead.id, "customer", inboundBody);
+  await addLeadMessage(lead.id, "customer", inboundBody);
 
   // Customer replied — that's at least "responded"
   if (lead.stage === "contacted" || lead.stage === "ai_contacted" || lead.stage === "new_lead") {
-    maybeAdvanceStage(lead, "conversation");
+    await maybeAdvanceStage(lead, "conversation");
   }
 
   if (!lead.ai_handled) {
-    logAgentAction({
+    await logAgentAction({
       agent: "sarah",
       action: "skip_human_owned",
       subjectId: lead.id,
@@ -297,12 +297,12 @@ export function sarahHandleInbound(leadId: string, inboundBody: string, brain: S
     return null;
   }
 
-  const history = getLeadMessages(lead.id).map((m) => ({ sender: m.sender, body: m.body }));
-  const freshLead = getLead(leadId)!; // stage may have advanced above
+  const history = (await getLeadMessages(lead.id)).map((m) => ({ sender: m.sender, body: m.body }));
+  const freshLead = (await getLead(leadId))!; // stage may have advanced above
   const { reply, nextStage } = brain({ lead: freshLead, history, inbound: inboundBody });
 
-  addLeadMessage(lead.id, "ai", reply);
-  dispatchSms(freshLead, reply);
-  maybeAdvanceStage(freshLead, nextStage);
+  await addLeadMessage(lead.id, "ai", reply);
+  await dispatchSms(freshLead, reply);
+  await maybeAdvanceStage(freshLead, nextStage);
   return reply;
 }

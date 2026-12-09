@@ -12,9 +12,11 @@ export async function POST(request: NextRequest) {
       const response = NextResponse.json({ success: true });
       
       // Set a secure, httpOnly cookie that expires in 8 hours
+      // Secure only on HTTPS. A production Workers preview is still HTTP on
+      // localhost; a Secure cookie would be dropped and sign-in would not stick.
       response.cookies.set("suburban_toppers_auth", "authenticated", {
         httpOnly: true,
-        secure: process.env.NODE_ENV === "production",
+        secure: request.nextUrl.protocol === "https:",
         sameSite: "lax",
         maxAge: 60 * 60 * 8, // 8 hours
         path: "/",

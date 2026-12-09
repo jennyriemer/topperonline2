@@ -1,0 +1,61 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "topperonline2",
+  "main": ".open-next/worker.js",
+  "compatibility_date": "2026-12-09",
+  "compatibility_flags": [
+    // Node.js built-ins used by Next.js and OpenNext.
+    // https://developers.cloudflare.com/workers/configuration/compatibility-flags/#nodejs-compatibility-flag
+    "nodejs_compat",
+    // Public fetch only. Supabase and other HTTPS APIs still work.
+    // https://developers.cloudflare.com/workers/configuration/compatibility-flags/#global-fetch-strictly-public
+    "global_fetch_strictly_public"
+  ],
+  "assets": {
+    "directory": ".open-next/assets",
+    "binding": "ASSETS"
+  },
+  "observability": {
+    "enabled": true,
+    "logs": {
+      "enabled": true,
+      "head_sampling_rate": 1
+    },
+    "traces": {
+      "enabled": true,
+      "head_sampling_rate": 0.01
+    }
+  },
+  // OpenNext uses this self-reference for features such as revalidation.
+  // The service name must match "name" above.
+  "services": [
+    {
+      "binding": "WORKER_SELF_REFERENCE",
+      "service": "topperonline2"
+    }
+  ],
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "topperonline2-db",
+      // Remote database created in the target Cloudflare account.
+      // Local `wrangler dev` / `preview` uses .wrangler state and ignores this id.
+      "database_id": "057749c5-8df0-456a-9038-40b0d7a987eb",
+      "migrations_dir": "migrations"
+    }
+  ],
+  "r2_buckets": [
+    {
+      "binding": "STORAGE",
+      "bucket_name": "topperonline2-storage"
+    }
+  ],
+  // Attaches the production hostname on deploy. The zone suburbantoppers.net
+  // must already be on the target Cloudflare account.
+  "routes": [
+    {
+      "pattern": "www.suburbantoppers.net",
+      "custom_domain": true
+    }
+  ]
+}

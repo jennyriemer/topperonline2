@@ -17,7 +17,7 @@ I've successfully added a 4-digit PIN authentication layer to the Suburban Toppe
 - Visual shake animation on incorrect PIN
 - Error message feedback
 
-### 2. **Middleware Protection** (`src/middleware.ts`)
+### 2. **Proxy protection** (`src/proxy.ts`)
 - Protects all routes except PIN entry page and static assets
 - Checks for valid authentication cookie
 - Redirects unauthenticated users to `/auth/pin`
@@ -42,7 +42,7 @@ I've successfully added a 4-digit PIN authentication layer to the Suburban Toppe
 ## Files Modified/Created
 
 ### New Files
-- `src/middleware.ts` - Route protection
+- `src/proxy.ts` - Route protection
 - `src/app/auth/pin/page.tsx` - PIN entry UI
 - `src/app/api/auth/verify-pin/route.ts` - PIN verification
 - `src/app/api/auth/logout/route.ts` - Logout handler

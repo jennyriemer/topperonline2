@@ -7,12 +7,12 @@
  */
 
 import { NextRequest, NextResponse } from "next/server";
-import { createLead, listLeads, getLeadMessages } from "@/lib/db";
+import { createLead, listLeads, getLeadMessages, type LeadRow } from "@/lib/db";
 import { sarahInitialOutreach } from "@/lib/agents/sarah";
 
 export const dynamic = "force-dynamic";
 
-function leadToJson(row: ReturnType<typeof listLeads>[number], includeMessages = false) {
+async function leadToJson(row: LeadRow, includeMessages = false) {
   return {
     id: row.id,
     firstName: row.first_name,
@@ -29,7 +29,7 @@ function leadToJson(row: ReturnType<typeof listLeads>[number], includeMessages =
     createdAt: row.created_at,
     ...(includeMessages
       ? {
-          conversation: getLeadMessages(row.id).map((m) => ({
+          conversation: (await getLeadMessages(row.id)).map((m) => ({
             id: String(m.id),
             from: m.sender,
             text: m.body,
@@ -41,7 +41,8 @@ function leadToJson(row: ReturnType<typeof listLeads>[number], includeMessages =
 }
 
 export async function GET() {
-  const leads = listLeads().map((l) => leadToJson(l, true));
+  const rows = await listLeads();
+  const leads = await Promise.all(rows.map((l) => leadToJson(l, true)));
   return NextResponse.json({ leads });
 }
 
@@ -62,7 +63,7 @@ export async function POST(req: NextRequest) {
     );
   }
 
-  const lead = createLead({
+  const lead = await createLead({
     firstName,
     lastName,
     phone: body.phone ? String(body.phone) : undefined,
@@ -74,10 +75,10 @@ export async function POST(req: NextRequest) {
   });
 
   // Speed-to-lead: Sarah responds immediately.
-  const aiReply = sarahInitialOutreach(lead.id);
+  const aiReply = await sarahInitialOutreach(lead.id);
 
   return NextResponse.json(
-    { lead: leadToJson(lead, true), aiReply },
+    { lead: await leadToJson(lead, true), aiReply },
     { status: 201 }
   );
 }

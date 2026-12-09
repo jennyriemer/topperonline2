@@ -74,7 +74,7 @@ export async function buildBriefing(): Promise<Briefing> {
   }));
 
   // --- Pipeline (LIVE from DB) ---
-  const leads = listLeads();
+  const leads = await listLeads();
   const counts: Record<string, number> = {
     new_lead: 0, contacted: 0, conversation: 0, sale_pending: 0, in_order: 0,
   };
@@ -121,7 +121,7 @@ export async function buildBriefing(): Promise<Briefing> {
   if (needsHuman.length === 0) needsHuman.push("Nothing urgent — smooth sailing today.");
 
   // --- Recent agent activity (audit log) ---
-  const recentAgentActivity = listAgentActions(10).map((a) => ({
+  const recentAgentActivity = (await listAgentActions(10)).map((a) => ({
     agent: a.agent,
     action: a.action,
     detail: a.detail,
@@ -139,7 +139,7 @@ export async function buildBriefing(): Promise<Briefing> {
     recentAgentActivity,
   };
 
-  logAgentAction({
+  await logAgentAction({
     agent: "briefing",
     action: "generate",
     detail: `Morning briefing generated for ${date}`,

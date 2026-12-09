@@ -32,13 +32,19 @@ yarn-error.log*
 
 # env files (can opt-in for committing if needed)
 .env*
+!.env.example
 
 # vercel
 .vercel
+
+# opennext / cloudflare
+.open-next/
+.wrangler/
+.dev.vars
 
 # typescript
 *.tsbuildinfo
 next-env.d.ts
 
-# Local SQLite data
+# Local SQLite data (removed; leads now live in D1)
 .data/

@@ -1,0 +1,10 @@
+# Copy to .dev.vars (gitignored) for `npm run preview` and `wrangler dev`.
+# NEXTJS_ENV selects which Next.js env file OpenNext loads. "development"
+# loads .env.development / .env.local the same way `next dev` does.
+# https://opennext.js.org/cloudflare/howtos/env-vars
+NEXTJS_ENV=development
+
+# Local stand-ins only. Production values go in with `wrangler secret put`.
+# PIN_CODE=1234
+# NEXT_PUBLIC_SUPABASE_URL=https://your-project.supabase.co
+# SUPABASE_SERVICE_ROLE_KEY=

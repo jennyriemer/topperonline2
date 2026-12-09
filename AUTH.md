@@ -4,7 +4,7 @@ The Suburban Toppers CRM is protected by a 4-digit PIN authentication layer.
 
 ## How It Works
 
-1. **Middleware Protection**: All routes (except `/auth/pin` and static assets) are protected by Next.js middleware that checks for a valid authentication cookie.
+1. **Proxy protection**: All routes (except `/auth/pin` and static assets) are protected by the Next.js proxy (`src/proxy.ts`) that checks for a valid authentication cookie.
 
 2. **PIN Entry**: Users are redirected to `/auth/pin` where they enter a 4-digit PIN code.
 
@@ -24,16 +24,16 @@ PIN_CODE=1234  # Change this to your desired 4-digit PIN
 
 ## Deployment
 
-When deploying to production:
+When deploying to production (Cloudflare Workers):
 
-1. Add `PIN_CODE` environment variable to your deployment platform (Vercel, Railway, etc.)
+1. Set `PIN_CODE` with `npx wrangler secret put PIN_CODE` (see the Cloudflare section in `README.md`)
 2. Use a secure 4-digit PIN (not the default `1234`)
-3. The authentication cookie is automatically secured in production (`httpOnly: true`, `secure: true` in production, `sameSite: 'lax'`)
+3. The authentication cookie is `httpOnly`, `sameSite: 'lax'`, and `secure` when the request is HTTPS
 
 ## Files Modified
 
 ### Core Authentication Files
-- `src/middleware.ts` - Route protection middleware
+- `src/proxy.ts` - Route protection (Next.js proxy; replaces the old `middleware.ts` convention)
 - `src/app/auth/pin/page.tsx` - PIN entry UI
 - `src/app/api/auth/verify-pin/route.ts` - PIN verification API
 - `src/app/api/auth/logout/route.ts` - Logout API

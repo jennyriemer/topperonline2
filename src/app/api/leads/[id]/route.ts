@@ -20,8 +20,8 @@ const VALID_STAGES = [
   "confirmed_sale",
 ];
 
-function serialize(id: string) {
-  const row = getLead(id);
+async function serialize(id: string) {
+  const row = await getLead(id);
   if (!row) return null;
   return {
     id: row.id,
@@ -37,7 +37,7 @@ function serialize(id: string) {
     estimatedValue: row.estimated_value,
     lastContactAt: row.last_contact_at,
     createdAt: row.created_at,
-    conversation: getLeadMessages(row.id).map((m) => ({
+    conversation: (await getLeadMessages(row.id)).map((m) => ({
       id: String(m.id),
       from: m.sender,
       text: m.body,
@@ -51,7 +51,7 @@ export async function GET(
   { params }: { params: Promise<{ id: string }> }
 ) {
   const { id } = await params;
-  const lead = serialize(id);
+  const lead = await serialize(id);
   if (!lead) return NextResponse.json({ error: "Lead not found" }, { status: 404 });
   return NextResponse.json({ lead });
 }
@@ -61,7 +61,7 @@ export async function PATCH(
   { params }: { params: Promise<{ id: string }> }
 ) {
   const { id } = await params;
-  if (!getLead(id)) return NextResponse.json({ error: "Lead not found" }, { status: 404 });
+  if (!(await getLead(id))) return NextResponse.json({ error: "Lead not found" }, { status: 404 });
 
   let body: Record<string, unknown>;
   try {
@@ -77,9 +77,9 @@ export async function PATCH(
         { status: 400 }
       );
     }
-    updateLeadStage(id, body.stage);
+    await updateLeadStage(id, body.stage);
     // Staff-initiated move (vs. Sarah's automatic moves) — still audited.
-    logAgentAction({
+    await logAgentAction({
       agent: "staff",
       action: "move_stage",
       subjectId: id,
@@ -88,5 +88,5 @@ export async function PATCH(
     });
   }
 
-  return NextResponse.json({ lead: serialize(id) });
+  return NextResponse.json({ lead: await serialize(id) });
 }

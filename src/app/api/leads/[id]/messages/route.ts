@@ -20,7 +20,7 @@ export async function POST(
   { params }: { params: Promise<{ id: string }> }
 ) {
   const { id } = await params;
-  const lead = getLead(id);
+  const lead = await getLead(id);
   if (!lead) return NextResponse.json({ error: "Lead not found" }, { status: 404 });
 
   let body: Record<string, unknown>;
@@ -35,13 +35,13 @@ export async function POST(
     return NextResponse.json({ error: "text is required" }, { status: 400 });
   }
 
-  const aiReply = sarahHandleInbound(id, text);
+  const aiReply = await sarahHandleInbound(id, text);
 
-  const fresh = getLead(id)!;
+  const fresh = (await getLead(id))!;
   return NextResponse.json({
     aiReply,
     stage: fresh.stage,
-    conversation: getLeadMessages(id).map((m) => ({
+    conversation: (await getLeadMessages(id)).map((m) => ({
       id: String(m.id),
       from: m.sender,
       text: m.body,
