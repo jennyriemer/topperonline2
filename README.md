@@ -102,9 +102,9 @@ Do not use `npm run build` or `npm run deploy` here. `npm run build` is only `ne
 | Deploy command | `npx opennextjs-cloudflare deploy` |
 | Preview command | `npx wrangler preview` |
 | Root directory | `/` (repository root; leave blank if the form treats that as the root) |
-| API token | The token Cloudflare creates for Workers Builds. It needs Workers Scripts (edit), R2 (edit), and Workers Routes (edit) for `www.suburbantoppers.net`. Add D1 (edit) if deploy fails to bind `topperonline2-db`. |
+| API token | The token Cloudflare creates for Workers Builds. It needs Workers Scripts (edit) and R2 (edit). Add D1 (edit) if deploy fails to bind `topperonline2-db`. Workers Routes (edit) is only needed after the custom domain below is restored. |
 
-The production branch is `main`. This work is on `cursor/cloudflare-workers-d1-ae92` until it is merged, so a `main` connection does not deploy this commit. Leave preview builds off until a deploy is intended. A non-production branch with previews enabled runs the build command, then the Preview command.
+The production branch is `main`. Leave preview builds off until a deploy is intended. A non-production branch with previews enabled runs the build command, then the Preview command.
 
 Node.js 24 is the Workers Builds default and satisfies Next.js 16.5. No `NODE_VERSION` override.
 
@@ -115,7 +115,15 @@ Build variables and secrets (Settings > Build > Build variables and secrets) are
 | `NEXT_PUBLIC_SUPABASE_URL` | yes | `/dashboard` is prerendered at build time and calls Supabase then |
 | `SUPABASE_SERVICE_ROLE_KEY` | yes | Same build-time prerender |
 
-Set the same Supabase values, plus `PIN_CODE`, as Worker runtime secrets (Settings > Variables and Secrets). Deploying also attaches the custom domain `www.suburbantoppers.net`. The zone `suburbantoppers.net` must be on this account.
+Set the same Supabase values, plus `PIN_CODE`, as Worker runtime secrets (Settings > Variables and Secrets).
+
+Deploy publishes `https://topperonline2.hosting-285.workers.dev` (`workers_dev: true` in `wrangler.jsonc`). The zone `suburbantoppers.net` is not on this account yet, so `www.suburbantoppers.net` is not a route. After that zone is active, add this back to `wrangler.jsonc`:
+
+```jsonc
+"routes": [
+  { "pattern": "www.suburbantoppers.net", "custom_domain": true }
+]
+```
 
 ## Project structure
 

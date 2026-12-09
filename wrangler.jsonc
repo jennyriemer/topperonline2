@@ -50,12 +50,12 @@
       "bucket_name": "topperonline2-storage"
     }
   ],
-  // Attaches the production hostname on deploy. The zone suburbantoppers.net
-  // must already be on the target Cloudflare account.
-  "routes": [
-    {
-      "pattern": "www.suburbantoppers.net",
-      "custom_domain": true
-    }
-  ]
+  // Publish https://topperonline2.hosting-285.workers.dev.
+  "workers_dev": true
+  // www.suburbantoppers.net is not on this Cloudflare account yet, so there is
+  // no routes entry. A custom-domain route fails deploy until the zone is
+  // active. After suburbantoppers.net is on the account, add:
+  // "routes": [
+  //   { "pattern": "www.suburbantoppers.net", "custom_domain": true }
+  // ]
 }
